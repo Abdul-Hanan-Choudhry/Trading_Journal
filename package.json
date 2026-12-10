@@ -1,0 +1,16 @@
+{
+  "name": "gold-journal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "XAUUSD trading journal. Every save is written to a single CSV in Vercel Blob.",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "dev": "vercel dev",
+    "local": "node scripts/local-server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
