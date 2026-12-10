@@ -1,47 +1,51 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, existsSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { setupEnv, signup, caller } from "./helpers.js";
 
-const dir = mkdtempSync(join(tmpdir(), "journal-"));
-process.env.JOURNAL_LOCAL_DIR = dir;
-process.env.JOURNAL_PASSWORD = "correct horse battery";
+const dir = setupEnv("journal-");
+const { default: auth } = await import("../api/auth.js");
 const { default: api } = await import("../api/journal.js");
+const owner = await signup(auth, { email: "owner@example.com" });
+const call = (method, { body, cookie = owner.cookie, query = "" } = {}) => caller(api, "journal")(method, { path: query, body, cookie });
 
-const call = (method, { body, key = process.env.JOURNAL_PASSWORD, query = "" } = {}) =>
-  api.fetch(new Request("http://x/api/journal" + query, { method, headers: { "x-journal-key": key, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }));
 const trade = (id, extra = {}) => ({ id, date: "2026-12-09", time: "14:35", symbol: "XAUUSD", side: "Buy", lot: "0.01", entry: "3637.34", sl: "3630.96", tp: "3645.34", result: "TP Hit", exit: "3645.34", ...extra });
 const settings = { pip: 0.1, usd: 10 };
 const csvFile = join(dir, "journal/trading-journal.csv");
 
-test("refuses without the right password", async () => {
-  assert.equal((await call("GET", { key: "" })).status, 401);
-  assert.equal((await call("PUT", { key: "nope", body: { trades: [] } })).status, 401);
+test("refuses without a session", async () => {
+  assert.equal((await call("GET", { cookie: "" })).status, 401);
+  assert.equal((await call("PUT", { cookie: "gj_session=forged.token", body: { trades: [] } })).status, 401);
   assert.equal(existsSync(csvFile), false);
 });
-test("fails closed when the server has no password configured", async () => {
-  const keep = process.env.JOURNAL_PASSWORD; delete process.env.JOURNAL_PASSWORD;
-  assert.equal((await call("GET", { key: "anything" })).status, 500);
-  process.env.JOURNAL_PASSWORD = keep;
+test("fails closed when the server has no secret configured", async () => {
+  const keep = process.env.AUTH_SECRET; delete process.env.AUTH_SECRET;
+  assert.equal((await call("GET")).status, 500);
+  process.env.AUTH_SECRET = keep;
+});
+test("refuses cross-site writes", async () => {
+  const res = await api.fetch(new Request("http://x/api/journal", { method: "PUT", headers: { cookie: owner.cookie, origin: "https://evil.example", host: "x", "content-type": "application/json" }, body: JSON.stringify({ trades: [] }) }));
+  assert.equal(res.status, 403);
 });
 test("empty server: GET says nothing saved yet", async () => {
   const r = await (await call("GET")).json();
   assert.equal(r.exists, false); assert.deepEqual(r.trades, []);
 });
 let rev;
-test("first save creates the CSV file", async () => {
-  const res = await call("PUT", { body: { baseRev: "", trades: [trade("a")], settings, settingsChanged: true } });
+test("first save creates the CSV file (the owner keeps the original journal/ folder)", async () => {
+  const res = await call("PUT", { body: { baseRev: "", trades: [trade("a", { shot: "abcdef1234.webp" })], settings, settingsChanged: true } });
   const r = await res.json();
   assert.equal(res.status, 200); assert.equal(r.count, 1); rev = r.rev;
-  assert.match(readFileSync(csvFile, "utf8"), /80,8,63.8,1.25,a/);
+  assert.match(readFileSync(csvFile, "utf8"), /abcdef1234\.webp,80,8,63.8,1.25,a/);
   assert.ok(existsSync(join(dir, "journal/settings.json")));
 });
-test("GET returns what was saved", async () => {
+test("GET returns what was saved, including the screenshot name", async () => {
   const r = await (await call("GET")).json();
   assert.equal(r.exists, true); assert.equal(r.trades.length, 1); assert.equal(r.rev, rev);
+  assert.equal(r.trades[0].shot, "abcdef1234.webp");
 });
-test("second save appends to the SAME single file and updates it", async () => {
+test("second save updates the SAME single file", async () => {
   const res = await call("PUT", { body: { baseRev: rev, trades: [trade("a"), trade("b", { side: "Sell", exit: "3640.34" })], settings } });
   const r = await res.json(); assert.equal(res.status, 200); rev = r.rev;
   const lines = readFileSync(csvFile, "utf8").trim().split("\r\n");

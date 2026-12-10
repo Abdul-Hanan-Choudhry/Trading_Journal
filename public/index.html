@@ -1,828 +1,332 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gold Journal</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23A87A1F'/%3E%3C/svg%3E">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05070A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23D59B34'/%3E%3Crect x='38' y='38' width='24' height='24' rx='5' transform='rotate(45 50 50)' fill='%231B1405'/%3E%3C/svg%3E">
+<script>(function(){var t;try{t=localStorage.getItem("gj-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#EDF0EE; --panel:#FAFBFA; --ink:#13201E; --muted:#5B6A67; --line:#D3DAD7;
-  --brass:#A87A1F; --brass-ink:#1B1405; --win:#1C7A4B; --loss:#B3382C; --head:#10302C;
-  --sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --serif:"Newsreader",Georgia,"Times New Roman",serif;
-}
-@media (prefers-color-scheme:dark){
-  :root{ --bg:#0E1615; --panel:#152220; --ink:#E7EEEC; --muted:#8FA19D; --line:#26383A;
-         --brass:#D6A94A; --brass-ink:#1B1405; --win:#4CC38A; --loss:#F0746A; --head:#0A1514; }
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
-h1,h2{margin:0;font-weight:600}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-
-.top{background:var(--head);color:#EAF1EF;padding:22px clamp(16px,4vw,40px);display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:end}
-.top h1{font:600 32px/1.1 var(--serif);letter-spacing:.2px}
-.top p{margin:4px 0 0;color:#A9BDB8;font-size:14px;max-width:48ch}
-.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.btn{border:1px solid transparent;border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;background:var(--brass);color:var(--brass-ink)}
-.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
-.top .btn.ghost{color:#EAF1EF;border-color:#4B6A65}
-.btn:hover{filter:brightness(1.08)}
-#status{grid-column:1/-1;margin:0;min-height:20px;font-size:13px;color:#A9BDB8}
-#status.err{color:#FFB4AA}
-
-main{max-width:1180px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 64px}
-.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
-input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:8px 10px;color:var(--ink);min-width:0}
-textarea{resize:vertical;min-height:38px}
-small{font-size:12px;color:var(--muted);font-weight:400}
-
-.hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr);gap:28px;margin-bottom:28px}
-.curve{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px 20px 14px}
-.net .lbl{display:block;font-size:13px;color:var(--muted);font-weight:500}
-.net strong{display:block;font:600 clamp(40px,7vw,60px)/1.05 var(--serif);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.net span.sub{font-size:13px;color:var(--muted)}
-#chart{margin-top:10px;min-height:120px}
-#chart svg{display:block;width:100%;height:auto;touch-action:none}
-#chartRead{margin:6px 0 0;min-height:21px;font-size:13px;color:var(--muted)}
-.pos{color:var(--win)} .neg{color:var(--loss)}
-
-.ledger{margin:0;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 18px}
-.ledger div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.ledger div:last-child{border-bottom:0}
-.ledger dt{color:var(--muted)}
-.ledger dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
-
-.log{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:28px}
-.log h2,.records h2{font:600 22px/1.2 var(--serif);margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.wide{grid-column:span 2} .full{grid-column:1/-1}
-.formbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
-#preview{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.tab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;cursor:pointer;color:var(--muted);font-weight:600}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brass)}
-.wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px}
-table{border-collapse:collapse;width:100%;min-width:900px}
-th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{font-size:13px;color:var(--muted);font-weight:600;background:var(--panel)}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-td.reason{white-space:normal;min-width:200px;max-width:320px}
-tr:last-child td{border-bottom:0}
-.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--muted) 16%,transparent)}
-.badge.tp{color:var(--win);background:color-mix(in srgb,var(--win) 15%,transparent)}
-.badge.sl{color:var(--loss);background:color-mix(in srgb,var(--loss) 15%,transparent)}
-.rowbtn{background:none;border:0;color:var(--brass);cursor:pointer;font-weight:600;padding:2px 6px}
-.rowbtn.del{color:var(--loss)}
-.empty{color:var(--muted);padding:22px 4px;margin:0}
-details.settings{margin-top:28px}
-details.settings summary{cursor:pointer;font-weight:600}
-.setgrid{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
-.setgrid p{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
-
-.acct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.acct label{flex-direction:row;align-items:center;gap:8px;color:#A9BDB8}
-.acct select{min-width:140px;max-width:60vw;font-weight:600}
-.acct .btn{padding:6px 9px;font-size:13px;white-space:nowrap}
-.top .acct .btn.ghost{color:#EAF1EF;border-color:#4B6A65}
-.setgrid .btn.ghost{color:var(--ink);border-color:var(--line)}
-dialog#login{border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:24px;width:min(380px,92vw)}
-dialog#login::backdrop{background:rgba(8,16,15,.72)}
-dialog#login h2{font:600 22px/1.2 var(--serif);margin-bottom:6px}
-dialog#login p{margin:0 0 14px;font-size:14px;color:var(--muted)}
-dialog#login p.err{color:var(--loss)}
-dialog#login input{width:100%}
-@media (max-width:860px){ .hero{grid-template-columns:1fr} .top{grid-template-columns:1fr} .actions{justify-content:flex-start} }
-@media (max-width:520px){ .wide{grid-column:1/-1} }
-@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important} }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
-<header class="top">
-  <div>
-    <h1>Gold Journal</h1>
-    <p>Your XAUUSD trade log. Every save is written to your CSV file in the cloud automatically.</p>
-    <div class="acct" role="group" aria-label="Trading account">
-      <label>Account <select id="acctSel"></select></label>
-      <button class="btn ghost" id="acctNew" type="button">+ New account</button>
-      <button class="btn ghost" id="acctRename" type="button">Rename</button>
-      <button class="btn ghost" id="acctRemove" type="button">Remove</button>
+<noscript><p style="padding:24px">This journal needs JavaScript turned on.</p></noscript>
+<div class="app" id="app" hidden>
+  <aside class="sidebar" id="sidebar" aria-label="Main menu">
+    <div class="brand"><div class="brand-mark"><span></span></div><div><b>Gold Journal</b><small>XAUUSD trading journal</small></div></div>
+    <div class="glass profile">
+      <div class="avatar" id="avatar">?</div>
+      <div class="who"><b id="userName">Trader</b><span id="userEmail"></span></div>
     </div>
-  </div>
-  <div class="actions">
-    <button class="btn" id="btnXlsx" type="button">Export Excel</button>
-    <button class="btn ghost" id="btnCsv" type="button">Export CSV</button>
-    <button class="btn ghost" id="btnJson" type="button">Download backup</button>
-    <button class="btn ghost" id="btnImport" type="button">Import</button>
-    <input type="file" id="fileImport" hidden accept=".json,.csv,.xlsx,.xls">
-  </div>
-  <p id="status" role="status" aria-live="polite"></p>
-</header>
+    <nav class="nav" id="nav">
+      <a href="#/dashboard" data-page="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
+      <a href="#/trades" data-page="trades"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>Trades<span class="count" id="navCount"></span></a>
+      <a href="#/analytics" data-page="analytics"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
+      <a href="#/settings" data-page="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+    </nav>
+    <div class="side-cta"><button class="btn primary" type="button" data-action="new-trade"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log a trade</button></div>
+    <div class="side-foot">
+      <div class="sync" id="sync" role="status" aria-live="polite"><span class="dot"></span><span id="syncText">Ready</span></div>
+      <div class="side-row"><span class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark mode</span><button class="switch" id="themeSwitch" role="switch" aria-checked="true" aria-label="Dark mode"></button></div>
+      <button class="btn ghost" type="button" data-action="logout" style="justify-content:flex-start;padding:0 12px"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
+    </div>
+  </aside>
 
-<dialog id="login" aria-labelledby="loginTitle">
-  <form id="loginForm">
-    <h2 id="loginTitle">Unlock your journal</h2>
-    <p id="loginMsg">Enter your journal password. You only need to do this once on each device.</p>
-    <label>Password <input type="password" id="loginPw" autocomplete="current-password" required></label>
-    <div class="formbar"><button class="btn" type="submit">Unlock</button></div>
-  </form>
-</dialog>
-
-<main>
-  <noscript><p class="empty">This journal needs JavaScript turned on.</p></noscript>
-
-  <section class="filters" aria-label="Filters">
-    <label>From <input type="date" id="fltFrom"></label>
-    <label>To <input type="date" id="fltTo"></label>
-    <label>Result
-      <select id="fltResult">
-        <option value="">All results</option><option>Open</option><option>TP Hit</option><option>SL Hit</option>
-        <option>Partial TP</option><option>Breakeven</option><option>Manual Close</option>
-      </select>
-    </label>
-    <button class="btn ghost" id="fltClear" type="button" style="color:var(--ink)">Clear filters</button>
-  </section>
-
-  <section class="hero">
-    <div class="curve">
-      <div class="net">
-        <span class="lbl">Net profit / loss</span>
-        <strong id="netPL">$0.00</strong>
-        <span class="sub" id="netSub"></span>
+  <main class="main" id="main">
+    <div class="topbar">
+      <button class="btn icon menu" type="button" id="menuBtn" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="crumbs"><span>Journal</span><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m9 18 6-6-6-6"/></svg><b id="crumb">Dashboard</b></div>
+      <div class="grow"></div>
+      <div class="acct-pick"><label class="sr-only" for="acctSel">Trading account</label><select id="acctSel"></select></div>
+      <div class="rel">
+        <button class="btn" type="button" id="exportBtn" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="hide-sm">Export</span></button>
+        <div class="glass menu-pop" id="exportMenu" role="menu" hidden>
+          <button role="menuitem" type="button" data-action="export-xlsx"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M16 8l-8 8"/></svg>Excel workbook</button>
+          <button role="menuitem" type="button" data-action="export-csv"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>CSV file</button>
+          <button role="menuitem" type="button" data-action="export-json"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Full backup (.json)</button>
+          <button role="menuitem" type="button" data-action="import"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Import trades...</button>
+        </div>
       </div>
-      <div id="chart"></div>
-      <p id="chartRead"></p>
+      <button class="btn primary" type="button" data-action="new-trade" aria-label="New trade"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="hide-sm">New trade</span></button>
+      <input type="file" id="fileImport" hidden accept=".json,.csv,.xlsx,.xls">
     </div>
-    <dl class="ledger" id="ledger"></dl>
-  </section>
 
-  <section class="log">
-    <h2 id="formTitle">Log a trade</h2>
-    <form id="tradeForm" autocomplete="off">
-      <div class="grid">
-        <label>Date <input type="date" id="fDate" required></label>
-        <label>Time <input type="time" id="fTime"></label>
-        <label>Symbol <input id="fSymbol" value="XAUUSD"></label>
-        <label>Buy or sell
-          <select id="fSide" required><option>Buy</option><option>Sell</option></select>
-        </label>
-        <label>Lot size <input type="number" id="fLot" step="any" min="0" inputmode="decimal" required></label>
-        <label>Entry price <input type="number" id="fEntry" step="any" inputmode="decimal" required></label>
-        <label>Stop loss <input type="number" id="fSl" step="any" inputmode="decimal"></label>
-        <label>Take profit (plan) <input type="number" id="fTp" step="any" inputmode="decimal"></label>
-        <label>Result
+    <!-- ============ DASHBOARD ============ -->
+    <section id="page-dashboard" data-page-view="dashboard" hidden>
+      <div class="page-head">
+        <div><div class="eyebrow" id="today"></div><h1 id="welcome">Welcome back</h1></div>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Period" id="periodSeg">
+            <button type="button" data-period="7" aria-pressed="false">7D</button>
+            <button type="button" data-period="30" aria-pressed="true">30D</button>
+            <button type="button" data-period="90" aria-pressed="false">90D</button>
+            <button type="button" data-period="0" aria-pressed="false">All</button>
+          </div>
+        </div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="dash-grid">
+        <div class="col">
+          <div class="glass card">
+            <div class="card-head">
+              <div><h3>Equity curve</h3><p id="curveSub">Cumulative profit and loss</p></div>
+              <div class="seg" role="group" aria-label="Curve detail" id="curveSeg">
+                <button type="button" data-curve="trade" aria-pressed="true">Per trade</button>
+                <button type="button" data-curve="day" aria-pressed="false">Daily</button>
+              </div>
+            </div>
+            <div class="chart" id="equityChart"></div>
+          </div>
+          <div class="glass card">
+            <div class="card-head">
+              <div><h3>Recent trades</h3><p>Your latest activity</p></div>
+              <a class="btn sm" href="#/trades">View all <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m9 18 6-6-6-6"/></svg></a>
+            </div>
+            <div class="mini-list" id="recent"></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass card coach" id="coach"></div>
+          <div class="glass card" id="outcome"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRADES ============ -->
+    <section id="page-trades" data-page-view="trades" hidden>
+      <div class="page-head">
+        <div><div class="eyebrow">All your trades in one place</div><h1>Trades</h1></div>
+        <div class="tools"><button class="btn" type="button" id="fltReset">Reset filters</button></div>
+      </div>
+      <div class="glass filterbar" role="search" aria-label="Filter trades">
+        <label class="search"><span class="sr-only">Search</span><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="fltQ" type="search" placeholder="Search notes..."></label>
+        <div class="dates"><label class="sr-only" for="fltFrom">From</label><input class="input" type="date" id="fltFrom" title="From date"><span class="faint">to</span><label class="sr-only" for="fltTo">To</label><input class="input" type="date" id="fltTo" title="To date"></div>
+        <label class="sr-only" for="fltSide">Side</label>
+        <select class="input" id="fltSide"><option value="">All sides</option><option>Buy</option><option>Sell</option></select>
+        <label class="sr-only" for="fltResult">Result</label>
+        <select class="input" id="fltResult"><option value="">Any result</option><option value="win">Winners</option><option value="loss">Losers</option><option>Open</option><option>TP Hit</option><option>SL Hit</option><option>Partial TP</option><option>Breakeven</option><option>Manual Close</option></select>
+        <label class="sr-only" for="fltMistake">Mistake</label>
+        <select class="input" id="fltMistake"><option value="">Any mistake</option></select>
+        <label class="sr-only" for="fltShot">Screenshot</label>
+        <select class="input" id="fltShot"><option value="">Any chart</option><option value="1">Has screenshot</option><option value="0">No screenshot</option></select>
+      </div>
+      <div class="summary" id="tradeSummary"></div>
+      <div class="glass table-card">
+        <div class="table-wrap"><table class="trades" id="tradeTable"></table></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </section>
+
+    <!-- ============ ANALYTICS ============ -->
+    <section id="page-analytics" data-page-view="analytics" hidden>
+      <div class="page-head">
+        <div><div class="eyebrow">Find what works and what costs you</div><h1>Analytics</h1></div>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Period" id="anPeriod">
+            <button type="button" data-period="30" aria-pressed="false">30D</button>
+            <button type="button" data-period="90" aria-pressed="false">90D</button>
+            <button type="button" data-period="365" aria-pressed="false">1Y</button>
+            <button type="button" data-period="0" aria-pressed="true">All</button>
+          </div>
+        </div>
+      </div>
+      <div class="an-grid">
+        <div class="glass metric-strip span-12" id="anMetrics"></div>
+        <div class="glass card span-7">
+          <div class="card-head"><div><h3>Daily P/L calendar</h3><p id="calSub">Profit and loss for each trading day</p></div>
+            <div class="cal-head"><button class="btn sm icon" type="button" id="calPrev" aria-label="Previous month"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b id="calMonth" style="min-width:96px;text-align:center;font-size:13px"></b><button class="btn sm icon" type="button" id="calNext" aria-label="Next month"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+          </div>
+          <div class="cal" id="calendar"></div>
+          <div class="cal-legend"><span>Loss</span><i style="background:var(--loss)"></i><i style="background:var(--loss-soft)"></i><i style="background:var(--surface-3)"></i><i style="background:var(--win-soft)"></i><i style="background:var(--win)"></i><span>Profit</span></div>
+        </div>
+        <div class="glass card span-5">
+          <div class="card-head"><div><h3>P/L by month</h3><p>Net result of each month</p></div></div>
+          <div class="chart" id="monthChart"></div>
+        </div>
+        <div class="glass card span-4">
+          <div class="card-head"><div><h3>P/L by weekday</h3><p>Which days pay you</p></div></div>
+          <div class="chart" id="dowChart"></div>
+        </div>
+        <div class="glass card span-4">
+          <div class="card-head"><div><h3>P/L by session</h3><p>Grouped by the time you logged</p></div></div>
+          <div class="chart" id="sessionChart"></div>
+        </div>
+        <div class="glass card span-4">
+          <div class="card-head"><div><h3>Buy vs sell</h3><p>Direction performance</p></div></div>
+          <div id="sideCompare"></div>
+        </div>
+        <div class="glass card span-6">
+          <div class="card-head"><div><h3>Cost of mistakes</h3><p>Net P/L of trades tagged with each mistake or emotion</p></div></div>
+          <div class="chart" id="mistakeChart"></div>
+        </div>
+        <div class="glass card span-6">
+          <div class="card-head"><div><h3>P/L by result</h3><p>How your trades closed</p></div></div>
+          <div class="chart" id="resultChart"></div>
+        </div>
+        <div class="glass card span-12 breakdown">
+          <div class="card-head"><div><h3>Breakdown</h3><p>Every day and month, as a table</p></div>
+            <div class="seg" role="group" aria-label="Group by" id="bdSeg"><button type="button" data-bd="day" aria-pressed="true">By day</button><button type="button" data-bd="month" aria-pressed="false">By month</button></div>
+          </div>
+          <div class="scroll" id="breakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="page-settings" data-page-view="settings" hidden>
+      <div class="page-head"><div><div class="eyebrow">Your profile, accounts and data</div><h1>Settings</h1></div></div>
+      <div class="set-grid">
+        <div class="col">
+          <div class="glass card set-card">
+            <h3>Profile</h3><p>How you appear in the journal.</p>
+            <form id="profileForm" class="form-grid">
+              <label class="field"><span>Name</span><input id="pName" maxlength="40" required></label>
+              <label class="field"><span>Email</span><input id="pEmail" disabled></label>
+              <div class="full row-btns" style="margin-top:0"><button class="btn primary sm" type="submit">Save profile</button></div>
+            </form>
+            <p class="form-msg" id="profileMsg" role="status"></p>
+          </div>
+          <div class="glass card set-card">
+            <h3>Password</h3><p>Use at least 8 characters.</p>
+            <form id="pwForm" class="form-grid">
+              <label class="field full"><span>Current password</span><input type="password" id="pwCur" autocomplete="current-password" required></label>
+              <label class="field"><span>New password</span><input type="password" id="pwNew" autocomplete="new-password" minlength="8" required></label>
+              <label class="field"><span>Repeat new password</span><input type="password" id="pwNew2" autocomplete="new-password" minlength="8" required></label>
+              <div class="full row-btns" style="margin-top:0"><button class="btn sm" type="submit">Change password</button></div>
+            </form>
+            <p class="form-msg" id="pwMsg" role="status"></p>
+          </div>
+          <div class="glass card set-card">
+            <h3>Appearance</h3><p>Pick a theme. It is remembered on this device.</p>
+            <div class="theme-pick" id="themePick">
+              <button type="button" data-theme-opt="dark"><div class="sw" style="background:linear-gradient(135deg,#05070A,#14202A)"></div>Dark</button>
+              <button type="button" data-theme-opt="light"><div class="sw" style="background:linear-gradient(135deg,#FFFFFF,#E4EBF3)"></div>Light</button>
+              <button type="button" data-theme-opt="system"><div class="sw" style="background:linear-gradient(135deg,#05070A 50%,#FFFFFF 50%)"></div>System</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass card set-card">
+            <h3>Trading accounts</h3><p>Each account has its own trades, screenshots, settings and CSV file.</p>
+            <div class="acct-list" id="acctList"></div>
+            <div class="row-btns"><button class="btn sm" type="button" id="acctNew"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New account</button></div>
+          </div>
+          <div class="glass card set-card">
+            <h3>Instrument</h3><p>Used to work out pips and profit for the selected account. For XAUUSD the defaults are 0.10 and 10 (100 oz contract). Check your broker.</p>
+            <div class="form-grid">
+              <label class="field"><span>1 pip equals (price move)</span><input type="number" id="sPip" step="any" min="0.0001"></label>
+              <label class="field"><span>Dollars per pip at 1.00 lot</span><input type="number" id="sUsd" step="any" min="0"></label>
+            </div>
+          </div>
+          <div class="glass card set-card">
+            <h3>Data</h3><p>Your trades are saved to a CSV file in your private cloud storage after every change.</p>
+            <div class="row-btns" style="margin-top:0">
+              <button class="btn sm" type="button" data-action="export-xlsx">Export Excel</button>
+              <button class="btn sm" type="button" data-action="export-csv">Export CSV</button>
+              <button class="btn sm" type="button" data-action="export-json">Download backup</button>
+              <button class="btn sm" type="button" data-action="import">Import trades</button>
+              <button class="btn sm" type="button" id="btnSyncNow">Save to cloud now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- ============ LOG / EDIT TRADE ============ -->
+<aside class="glass drawer" id="tradeDrawer" role="dialog" aria-modal="true" aria-labelledby="formTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <div><h2 id="formTitle">Log a trade</h2><p id="formSub">Fill what you know now. You can complete it later.</p></div>
+    <button class="btn icon ghost" type="button" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <form id="tradeForm" class="drawer-body" autocomplete="off" novalidate>
+    <div class="fsec">
+      <h4>Setup</h4>
+      <div class="fgrid">
+        <label class="field"><span>Date</span><input type="date" id="fDate" required></label>
+        <label class="field"><span>Time</span><input type="time" id="fTime"></label>
+        <label class="field"><span>Symbol</span><input id="fSymbol" value="XAUUSD"></label>
+        <div class="field"><span>Direction</span>
+          <div class="side-toggle" role="group" aria-label="Buy or sell"><button type="button" data-v="Buy" aria-pressed="true">Buy</button><button type="button" data-v="Sell" aria-pressed="false">Sell</button></div>
+          <input type="hidden" id="fSide" value="Buy">
+        </div>
+      </div>
+    </div>
+    <div class="fsec">
+      <h4>Execution</h4>
+      <div class="fgrid">
+        <label class="field"><span>Lot size</span><input type="number" id="fLot" step="any" min="0" inputmode="decimal" required placeholder="0.01"></label>
+        <label class="field"><span>Entry price</span><input type="number" id="fEntry" step="any" inputmode="decimal" required placeholder="3637.34"></label>
+        <label class="field"><span>Stop loss</span><input type="number" id="fSl" step="any" inputmode="decimal"></label>
+        <label class="field"><span>Take profit (plan)</span><input type="number" id="fTp" step="any" inputmode="decimal"></label>
+      </div>
+    </div>
+    <div class="fsec">
+      <h4>Outcome</h4>
+      <div class="fgrid">
+        <label class="field"><span>Result</span>
           <select id="fResult"><option>Open</option><option>TP Hit</option><option>SL Hit</option><option>Partial TP</option><option>Breakeven</option><option>Manual Close</option></select>
         </label>
-        <label>Exit price <input type="number" id="fExit" step="any" inputmode="decimal"></label>
-        <label>Market moved after TP (pips)
-          <input type="number" id="fAfter" step="any" inputmode="decimal">
-          <small>+ it kept going my way, - it reversed</small>
-        </label>
-        <label>Mistake or emotion
+        <label class="field"><span>Exit price</span><input type="number" id="fExit" step="any" inputmode="decimal"></label>
+        <label class="field full"><span>Market moved after TP (pips)</span><input type="number" id="fAfter" step="any" inputmode="decimal"><small>+ it kept going your way, - it reversed</small></label>
+      </div>
+      <div class="preview" id="preview" style="margin-top:12px"></div>
+    </div>
+    <div class="fsec">
+      <h4>Chart screenshot</h4>
+      <div id="shotBox"></div>
+      <input type="file" id="shotFile" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div class="fsec">
+      <h4>Review</h4>
+      <div class="fgrid">
+        <label class="field full"><span>Mistake or emotion</span>
           <input id="fMistake" list="mistakes" placeholder="None">
           <datalist id="mistakes"><option>None</option><option>FOMO</option><option>Moved stop loss</option><option>Closed too early</option><option>No setup</option><option>Revenge trade</option><option>Oversized lot</option></datalist>
         </label>
-        <label class="wide">Why I took this trade <textarea id="fReason" rows="2" placeholder="Swing high broke on a candle close, fib 0.5 retrace"></textarea></label>
-        <label class="wide">Notes and lesson <textarea id="fNotes" rows="2"></textarea></label>
+        <label class="field full"><span>Why I took this trade</span><textarea id="fReason" rows="3" placeholder="Swing high broke on a candle close, fib 0.5 retrace"></textarea></label>
+        <label class="field full"><span>Notes and lesson</span><textarea id="fNotes" rows="3"></textarea></label>
       </div>
-      <div class="formbar">
-        <button class="btn" type="submit" id="btnSave">Save trade</button>
-        <button class="btn ghost" type="button" id="btnCancel" hidden style="color:var(--ink)">Cancel edit</button>
-        <span id="preview"></span>
-      </div>
-    </form>
-  </section>
+    </div>
+    <button type="submit" hidden></button>
+  </form>
+  <div class="drawer-foot">
+    <span class="faint" style="font-size:12px">Tip: paste a screenshot with Ctrl+V</span>
+    <div class="grow"></div>
+    <button class="btn" type="button" data-close>Cancel</button>
+    <button class="btn primary" type="submit" form="tradeForm" id="btnSave">Save trade</button>
+  </div>
+</aside>
 
-  <section class="records">
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-trades" aria-selected="true" data-tab="trades">Trades</button>
-      <button class="tab" role="tab" id="tab-daily" aria-selected="false" data-tab="daily">By day</button>
-      <button class="tab" role="tab" id="tab-monthly" aria-selected="false" data-tab="monthly">By month</button>
-    </div>
-    <div id="panel-trades" class="wrap"></div>
-    <div id="panel-daily" class="wrap" hidden></div>
-    <div id="panel-monthly" class="wrap" hidden></div>
-  </section>
+<!-- ============ TRADE DETAIL ============ -->
+<aside class="glass drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <div><h2 id="detailTitle">Trade</h2><p id="detailSub"></p></div>
+    <button class="btn icon ghost" type="button" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="drawer-body" id="detailBody"></div>
+  <div class="drawer-foot">
+    <button class="btn danger" type="button" id="detailDel"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete</button>
+    <div class="grow"></div>
+    <button class="btn primary" type="button" id="detailEdit"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit trade</button>
+  </div>
+</aside>
 
-  <details class="settings">
-    <summary>Settings</summary>
-    <div class="setgrid">
-      <label>1 pip equals (price move) <input type="number" id="sPip" step="any" min="0.0001"></label>
-      <label>Dollars per pip, 1.00 lot <input type="number" id="sUsd" step="any" min="0"></label>
-      <p>For XAUUSD the defaults are 0.10 and 10 (100 oz contract). Check your broker, then change them here. Profit and loss is worked out from these two numbers.</p>
-    </div>
-    <div class="setgrid">
-      <button class="btn ghost" id="btnSyncNow" type="button">Save to cloud now</button>
-      <button class="btn ghost" id="btnLock" type="button">Lock this device</button>
-      <p>Your trades live in one CSV file in your Vercel Blob storage. Lock this device to make it ask for the password again.</p>
-    </div>
-  </details>
-</main>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot" aria-hidden="true">
+  <img alt="Trade screenshot" id="lbImg">
+  <button class="btn icon" type="button" id="lbClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+</div>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="/vendor/xlsx.full.min.js" defer></script>
-<script>
-"use strict";
-const ACCT_KEY = "gold-journal-account", ACCTS_KEY = "gold-journal-accounts";
-const ACCOUNT = (() => { try { return localStorage.getItem(ACCT_KEY) || "main"; } catch (e) { return "main"; } })();
-const SFX = ACCOUNT === "main" ? "" : ":" + ACCOUNT;      // every account keeps its own copy in this browser
-const KEY = "gold-journal-v1" + SFX;
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const DEFAULTS = { pip: 0.1, usd: 10 };
-
-/* ---------- storage: a copy on this device, plus the cloud CSV ---------- */
-let state = load();
-let editId = null;
-let persistAsked = false;
-
-function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.trades)) return { settings: { ...DEFAULTS, ...(s.settings || {}) }, trades: s.trades };
-  } catch (e) {}
-  return { settings: { ...DEFAULTS }, trades: [] };
-}
-function saveLocal() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-    if (!persistAsked && navigator.storage && navigator.storage.persist) { persistAsked = true; navigator.storage.persist(); }
-    return true;
-  } catch (e) { return false; }
-}
-/* save(change): keep a copy on this device, then write the CSV in the cloud.
-   change = { touch: [ids added or edited], del: [ids removed], settings: true } */
-function save(change) {
-  const ok = saveLocal();
-  markDirty(change || {});
-  if (!ok) status("This browser could not keep a local copy. The cloud save is still being tried.", true);
-  return ok;
-}
-function status(msg, err) { const el = $("#status"); el.textContent = msg; el.className = err ? "err" : ""; }
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-
-/* ---------- cloud sync ---------- */
-const META_KEY = "gold-journal-sync-v1" + SFX, PW_KEY = "gold-journal-key";
-const blankMeta = () => ({ rev: "", dirty: false, touched: [], deleted: [], settingsTouched: false });
-let meta = (() => { try { return { ...blankMeta(), ...(JSON.parse(localStorage.getItem(META_KEY)) || {}) }; } catch (e) { return blankMeta(); } })();
-const saveMeta = () => { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} };
-const getKey = () => { try { return localStorage.getItem(PW_KEY) || ""; } catch (e) { return ""; } };
-const setKey = v => { try { v ? localStorage.setItem(PW_KEY, v) : localStorage.removeItem(PW_KEY); } catch (e) {} };
-const clock = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-let leaving = false, changeCount = 0, pushTimer = null, retryTimer = null, pushing = false, pushAgain = false;
-
-function markDirty(c) {
-  changeCount++; meta.dirty = true;
-  (c.touch || []).forEach(id => { id = String(id); meta.deleted = meta.deleted.filter(x => x !== id); if (!meta.touched.includes(id)) meta.touched.push(id); });
-  (c.del || []).forEach(id => { id = String(id); meta.touched = meta.touched.filter(x => x !== id); if (!meta.deleted.includes(id)) meta.deleted.push(id); });
-  if (c.settings) meta.settingsTouched = true;
-  saveMeta(); status("Saving to your CSV...");
-  schedulePush(400);
-}
-function schedulePush(ms) { clearTimeout(pushTimer); pushTimer = setTimeout(push, ms); }
-
-async function http(url, method, body) {
-  const res = await fetch(url, {
-    method, cache: "no-store",
-    headers: { "content-type": "application/json", "x-journal-key": getKey() },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (res.ok && url.includes("format=csv")) return res.text();
-  let data = null;
-  try { if ((res.headers.get("content-type") || "").includes("json")) data = await res.json(); } catch (e) {}
-  if (!res.ok) { const e = new Error((data && data.error) || "HTTP " + res.status); e.status = res.status; e.body = data; throw e; }
-  return data;
-}
-const api = (method, body, query = "") => http("/api/journal?account=" + encodeURIComponent(ACCOUNT) + (query ? "&" + query : ""), method, body);
-
-async function push() {
-  clearTimeout(pushTimer); clearTimeout(retryTimer);
-  if (!getKey()) return showLogin();
-  if (pushing) { pushAgain = true; return; }
-  pushing = true;
-  const sent = changeCount;
-  try {
-    const r = await api("PUT", { baseRev: meta.rev, trades: state.trades, settings: state.settings, settingsChanged: meta.settingsTouched });
-    meta.rev = r.rev;
-    if (sent === changeCount) { meta.dirty = false; meta.touched = []; meta.deleted = []; meta.settingsTouched = false; }
-    else pushAgain = true;           // something changed while this save was travelling
-    saveMeta();
-    status(`Saved to your CSV at ${clock()} (${plural(r.count, "trade")})`);
-  } catch (e) {
-    if (e.status === 401) showLogin("That password was not accepted.");
-    else if (e.status === 409 && e.body && Array.isArray(e.body.trades)) { mergeRemote(e.body); pushAgain = true; status("Journal changed on another device. Combined both and saving again..."); }
-    else if (e.status === 404) status("Cloud saving is not available at this address. Trades are only kept in this browser.", true);
-    else { status(`Not saved to the CSV yet (${e.message}). Your trades are safe in this browser. Retrying...`, true); retryTimer = setTimeout(push, 15000); }
-  } finally {
-    pushing = false;
-    if (pushAgain) { pushAgain = false; schedulePush(200); }
-  }
-}
-
-/* Combine the cloud copy with edits made here that were not saved yet. */
-function mergeRemote(r) {
-  const del = new Set(meta.deleted), touched = new Set(meta.touched);
-  const mine = new Map(state.trades.map(t => [String(t.id), t]));
-  const seen = new Set(), out = [];
-  for (const t of r.trades) {
-    const id = String(t.id);
-    if (del.has(id)) continue;
-    out.push(touched.has(id) && mine.has(id) ? mine.get(id) : t);
-    seen.add(id);
-  }
-  for (const id of touched) if (!seen.has(id) && mine.has(id)) out.push(mine.get(id));
-  state.trades = out;
-  if (!meta.settingsTouched && r.settings) state.settings = { ...DEFAULTS, ...r.settings };
-  meta.rev = r.rev; saveMeta(); saveLocal(); afterStateReplaced();
-}
-function afterStateReplaced() {
-  $("#sPip").value = state.settings.pip; $("#sUsd").value = state.settings.usd;
-  renderAll(); updatePreview();
-}
-
-async function pull(quiet) {
-  if (!getKey()) return showLogin();
-  try {
-    const r = await api("GET");
-    hideLogin(); loadAccounts();
-    if (meta.dirty) {                 // there are unsaved edits on this device: keep them
-      if (r.rev !== meta.rev) mergeRemote(r);
-      return push();
-    }
-    meta.rev = r.rev;
-    if (r.exists) {
-      state = { settings: { ...DEFAULTS, ...(r.settings || {}) }, trades: r.trades };
-      saveMeta(); saveLocal(); afterStateReplaced();
-      if (!quiet) status(`Loaded ${plural(r.trades.length, "trade")} from your CSV`);
-    } else if (state.trades.length) { // first connection: upload what this browser already holds
-      meta.touched = state.trades.map(t => String(t.id)); saveMeta();
-      markDirty({ settings: true });
-    } else {
-      saveMeta(); status("Connected. Your first saved trade creates the CSV file.");
-    }
-  } catch (e) {
-    if (e.status === 401) showLogin(getKey() ? "That password was not accepted." : "");
-    else if (e.status === 404) status("Cloud saving is not available at this address. Trades are only kept in this browser.", true);
-    else if (!quiet) status(`Could not reach the cloud (${e.message}). Showing the copy on this device.`, true);
-  }
-}
-
-/* login dialog */
-const dlg = $("#login");
-dlg.addEventListener("cancel", ev => ev.preventDefault());   // Esc must not skip the password
-function showLogin(msg) {
-  const m = $("#loginMsg");
-  m.textContent = msg || "Enter your journal password. You only need to do this once on each device.";
-  m.className = msg ? "err" : "";
-  if (!dlg.open) dlg.showModal();
-  $("#loginPw").value = ""; $("#loginPw").focus();
-}
-function hideLogin() { if (dlg.open) dlg.close(); }
-$("#loginForm").addEventListener("submit", ev => {
-  ev.preventDefault();
-  const pw = $("#loginPw").value;
-  if (!pw) return;
-  setKey(pw); pull();
-});
-$("#btnSyncNow").addEventListener("click", push);
-$("#btnLock").addEventListener("click", () => { setKey(""); showLogin(); });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !meta.dirty && !pushing && getKey()) pull(true); });
-window.addEventListener("online", () => { if (meta.dirty) push(); else pull(true); });
-window.addEventListener("beforeunload", ev => { if (meta.dirty && !leaving) { ev.preventDefault(); ev.returnValue = ""; } });
-
-/* ---------- maths ---------- */
-const num = v => { if (v === "" || v == null) return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
-const r1 = x => { const v = Math.round(x * 10) / 10; return v === 0 ? 0 : v; };
-const r2 = x => { const v = Math.round(x * 100) / 100; return v === 0 ? 0 : v; };
-const sum = a => a.reduce((s, x) => s + x, 0);
-
-function calc(t) {
-  const pip = num(state.settings.pip) || DEFAULTS.pip, usd = num(state.settings.usd) ?? DEFAULTS.usd;
-  const e = num(t.entry), s = num(t.sl), tp = num(t.tp), x = num(t.exit), lot = num(t.lot);
-  const closed = x !== null && e !== null && (t.side === "Buy" || t.side === "Sell");
-  const pips = closed ? r1((t.side === "Buy" ? x - e : e - x) / pip) : null;
-  const pl = pips !== null && lot !== null ? r2(pips * lot * usd) : null;
-  const slPips = e !== null && s !== null ? r1(Math.abs(e - s) / pip) : null;
-  const rr = e !== null && s !== null && tp !== null && e !== s ? r2(Math.abs(tp - e) / Math.abs(e - s)) : null;
-  return { pips, pl, slPips, rr };
-}
-
-/* ---------- formatting ---------- */
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmtDate = d => { const p = (d || "").split("-"); return p.length === 3 ? `${p[2]} ${MON[+p[1] - 1]} ${p[0]}` : (d || ""); };
-const fmtMonth = m => { const p = m.split("-"); return `${MON[+p[1] - 1]} ${p[0]}`; };
-const money = v => v === null || v === undefined ? "" : (v < 0 ? "-" : v > 0 ? "+" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const signed = (v, d = 1) => v === null || v === undefined ? "" : (v > 0 ? "+" : "") + v.toFixed(d);
-const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
-const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const sortKey = t => (t.date || "") + " " + (t.time || "00:00");
-
-/* ---------- derived data ---------- */
-function rows() {
-  const from = $("#fltFrom").value, to = $("#fltTo").value, res = $("#fltResult").value;
-  return state.trades
-    .filter(t => (!from || t.date >= from) && (!to || t.date <= to) && (!res || t.result === res))
-    .map(t => ({ ...t, c: calc(t) }))
-    .sort((a, b) => sortKey(a).localeCompare(sortKey(b)) || String(a.id).localeCompare(String(b.id)));
-}
-function groupBy(list, keyFn) {
-  const m = new Map();
-  list.filter(t => t.c.pips !== null).forEach(t => { const k = keyFn(t); if (!m.has(k)) m.set(k, []); m.get(k).push(t); });
-  return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-}
-function summarize(list) {
-  const wins = list.filter(t => t.c.pips > 0), losses = list.filter(t => t.c.pips < 0);
-  return { n: list.length, wins: wins.length, pips: r1(sum(list.map(t => t.c.pips))), pl: r2(sum(list.map(t => t.c.pl || 0))) };
-}
-
-/* ---------- render: stats ---------- */
-function renderStats(list) {
-  const closed = list.filter(t => t.c.pips !== null);
-  const wins = closed.filter(t => t.c.pips > 0), losses = closed.filter(t => t.c.pips < 0);
-  const net = r2(sum(closed.map(t => t.c.pl || 0)));
-  const gp = sum(wins.map(t => t.c.pl || 0)), gl = sum(losses.map(t => t.c.pl || 0));
-  const avg = a => a.length ? sum(a) / a.length : null;
-  let peak = 0, cum = 0, dd = 0;
-  closed.forEach(t => { cum += t.c.pl || 0; peak = Math.max(peak, cum); dd = Math.max(dd, peak - cum); });
-  const tpHits = list.filter(t => t.result === "TP Hit" && num(t.after) !== null);
-  const rrs = list.map(t => t.c.rr).filter(v => v !== null);
-
-  const big = $("#netPL"); big.textContent = money(net).replace("+", "") || "$0.00"; big.className = cls(net);
-  $("#netSub").textContent = `${closed.length} closed trade${closed.length === 1 ? "" : "s"}, ${list.length - closed.length} open or incomplete`;
-
-  const item = (k, v, c = "") => `<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`;
-  const aw = avg(wins.map(t => t.c.pips)), al = avg(losses.map(t => t.c.pips));
-  $("#ledger").innerHTML =
-    item("Win rate", closed.length ? (wins.length / closed.length * 100).toFixed(1) + "%" : "-") +
-    item("Profit factor", gl === 0 ? (gp > 0 ? "no losses yet" : "-") : (gp / Math.abs(gl)).toFixed(2)) +
-    item("Total pips", closed.length ? signed(r1(sum(closed.map(t => t.c.pips)))) : "-", cls(sum(closed.map(t => t.c.pips)))) +
-    item("Average win", aw === null ? "-" : signed(r1(aw)) + " pips", "pos") +
-    item("Average loss", al === null ? "-" : signed(r1(al)) + " pips", "neg") +
-    item("Average planned RR", rrs.length ? "1 : " + avg(rrs).toFixed(2) : "-") +
-    item("TP hit / SL hit", `${list.filter(t => t.result === "TP Hit").length} / ${list.filter(t => t.result === "SL Hit").length}`) +
-    item("After TP, market moved", tpHits.length ? signed(r1(avg(tpHits.map(t => num(t.after))))) + " pips" : "-") +
-    item("Biggest drawdown", closed.length ? "-$" + dd.toFixed(2) : "-", dd > 0 ? "neg" : "");
-}
-
-/* ---------- render: equity curve ---------- */
-let curvePts = [];
-function renderChart(list) {
-  const el = $("#chart"), read = $("#chartRead");
-  const closed = list.filter(t => t.c.pl !== null);
-  if (!closed.length) {
-    el.innerHTML = '<p class="empty">No closed trades yet. Log one below and your equity curve starts here.</p>';
-    read.textContent = ""; curvePts = []; return;
-  }
-  const w = Math.max(300, el.clientWidth), h = 230;
-  let cum = 0; curvePts = [{ v: 0, t: null }];
-  closed.forEach(t => { cum = r2(cum + t.c.pl); curvePts.push({ v: cum, t }); });
-  const pad = { l: 58, r: 14, t: 12, b: 26 };
-  let min = Math.min(...curvePts.map(p => p.v), 0), max = Math.max(...curvePts.map(p => p.v), 0);
-  if (min === max) { min -= 1; max += 1; }
-  const span = max - min; min -= span * 0.08; max += span * 0.08;
-  const N = curvePts.length - 1;
-  const X = i => pad.l + (i / N) * (w - pad.l - pad.r);
-  const Y = v => pad.t + (1 - (v - min) / (max - min)) * (h - pad.t - pad.b);
-  const css = getComputedStyle(document.documentElement);
-  const brass = css.getPropertyValue("--brass").trim(), win = css.getPropertyValue("--win").trim(),
-        loss = css.getPropertyValue("--loss").trim(), line = css.getPropertyValue("--line").trim(),
-        muted = css.getPropertyValue("--muted").trim();
-  const d = curvePts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
-  let ticks = "";
-  for (let k = 0; k <= 4; k++) {
-    const v = min + (max - min) * k / 4, y = Y(v);
-    ticks += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y}" y2="${y}" stroke="${line}" stroke-width="1"/>` +
-             `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="${muted}">${v < 0 ? "-" : ""}$${Math.abs(v).toFixed(span < 20 ? 1 : 0)}</text>`;
-  }
-  const dots = curvePts.slice(1).map((p, i) => `<circle cx="${X(i + 1)}" cy="${Y(p.v)}" r="${N > 60 ? 0 : 3}" fill="${p.t.c.pl >= 0 ? win : loss}"/>`).join("");
-  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Equity curve of cumulative profit and loss">
-    ${ticks}
-    <line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${muted}" stroke-width="1" stroke-dasharray="4 4"/>
-    <path d="${d}" fill="none" stroke="${brass}" stroke-width="2.5" stroke-linejoin="round"/>
-    ${dots}
-    <line id="cur" y1="${pad.t}" y2="${h - pad.b}" stroke="${muted}" stroke-width="1" opacity="0"/>
-    <text x="${pad.l}" y="${h - 6}" font-size="11" fill="${muted}">start</text>
-    <text x="${w - pad.r}" y="${h - 6}" font-size="11" text-anchor="end" fill="${muted}">trade ${N}</text>
-  </svg>`;
-  const svg = $("svg", el), cur = $("#cur", el);
-  const show = i => {
-    const p = curvePts[i];
-    cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i)); cur.setAttribute("opacity", 1);
-    read.textContent = i === 0 ? "Start: $0.00" :
-      `Trade ${i}, ${fmtDate(p.t.date)}: ${money(p.t.c.pl)} on this trade, ${money(p.v)} in total`;
-  };
-  const move = ev => {
-    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (w / r.width);
-    show(Math.max(0, Math.min(N, Math.round((x - pad.l) / (w - pad.l - pad.r) * N))));
-  };
-  svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
-  read.textContent = "Move over the curve to read each trade.";
-}
-
-/* ---------- render: tables ---------- */
-function badge(r) { const c = r === "TP Hit" ? "tp" : r === "SL Hit" ? "sl" : ""; return `<span class="badge ${c}">${esc(r || "Open")}</span>`; }
-function renderTrades(list) {
-  const box = $("#panel-trades");
-  if (!list.length) { box.innerHTML = '<p class="empty">Nothing here yet. Fill in the form above and press Save trade.</p>'; return; }
-  const head = ["Date", "Side", "Lot", "Entry", "Stop loss", "Take profit", "Exit", "Result", "Pips", "P/L", "RR", "After TP", "Why I took it", "Mistake", ""];
-  const numCols = new Set([2, 3, 4, 5, 6, 8, 9, 10, 11]);
-  const body = [...list].reverse().map(t => `<tr>
-    <td>${fmtDate(t.date)} <small>${esc(t.time || "")}</small></td>
-    <td>${esc(t.side)} <small>${esc(t.symbol || "")}</small></td>
-    <td class="n">${esc(t.lot)}</td><td class="n">${esc(t.entry)}</td><td class="n">${esc(t.sl)}</td><td class="n">${esc(t.tp)}</td><td class="n">${esc(t.exit)}</td>
-    <td>${badge(t.result)}</td>
-    <td class="n ${cls(t.c.pips)}">${signed(t.c.pips)}</td>
-    <td class="n ${cls(t.c.pl)}">${t.c.pl === null ? "" : money(t.c.pl)}</td>
-    <td class="n">${t.c.rr === null ? "" : t.c.rr.toFixed(2)}</td>
-    <td class="n">${num(t.after) === null ? "" : signed(num(t.after))}</td>
-    <td class="reason" title="${esc(t.notes)}">${esc(t.reason)}</td>
-    <td>${esc(t.mistake)}</td>
-    <td><button class="rowbtn" data-edit="${esc(t.id)}" type="button">Edit</button><button class="rowbtn del" data-del="${esc(t.id)}" type="button">Delete</button></td>
-  </tr>`).join("");
-  box.innerHTML = `<table><thead><tr>${head.map((h, i) => `<th class="${numCols.has(i) ? "n" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
-}
-function renderGroup(id, groups, label) {
-  const box = $(id);
-  if (!groups.length) { box.innerHTML = '<p class="empty">No closed trades in this range yet.</p>'; return; }
-  box.innerHTML = `<table style="min-width:520px"><thead><tr><th>${label}</th><th class="n">Trades</th><th class="n">Wins</th><th class="n">Win rate</th><th class="n">Pips</th><th class="n">P/L</th></tr></thead><tbody>` +
-    groups.map(([k, l]) => { const s = summarize(l);
-      return `<tr><td>${label === "Day" ? fmtDate(k) : fmtMonth(k)}</td><td class="n">${s.n}</td><td class="n">${s.wins}</td><td class="n">${(s.wins / s.n * 100).toFixed(0)}%</td><td class="n ${cls(s.pips)}">${signed(s.pips)}</td><td class="n ${cls(s.pl)}">${money(s.pl)}</td></tr>`; }).join("") +
-    "</tbody></table>";
-}
-function renderAll() {
-  const list = rows();
-  renderStats(list); renderChart(list); renderTrades(list);
-  renderGroup("#panel-daily", groupBy(list, t => t.date), "Day");
-  renderGroup("#panel-monthly", groupBy(list, t => t.date.slice(0, 7)), "Month");
-}
-
-/* ---------- form ---------- */
-const F = { date: "#fDate", time: "#fTime", symbol: "#fSymbol", side: "#fSide", lot: "#fLot", entry: "#fEntry", sl: "#fSl", tp: "#fTp",
-            result: "#fResult", exit: "#fExit", after: "#fAfter", mistake: "#fMistake", reason: "#fReason", notes: "#fNotes" };
-const formData = () => Object.fromEntries(Object.entries(F).map(([k, s]) => [k, $(s).value.trim()]));
-
-function updatePreview() {
-  const c = calc(formData());
-  const parts = [];
-  if (c.pips !== null) parts.push(`${signed(c.pips)} pips`);
-  if (c.pl !== null) parts.push(money(c.pl));
-  if (c.slPips !== null) parts.push(`stop loss ${c.slPips} pips`);
-  if (c.rr !== null) parts.push(`planned RR 1 : ${c.rr.toFixed(2)}`);
-  $("#preview").textContent = parts.join("   ");
-}
-function resetForm(keep = true) {
-  const old = formData();
-  $("#tradeForm").reset();
-  $(F.date).value = keep && old.date ? old.date : todayStr();
-  if (keep) { $(F.symbol).value = old.symbol || "XAUUSD"; $(F.lot).value = old.lot; $(F.side).value = old.side; }
-  editId = null; $("#formTitle").textContent = "Log a trade"; $("#btnSave").textContent = "Save trade"; $("#btnCancel").hidden = true;
-  updatePreview();
-}
-$("#tradeForm").addEventListener("submit", ev => {
-  ev.preventDefault();
-  const d = formData();
-  let savedId = editId;
-  if (editId) {
-    const i = state.trades.findIndex(t => String(t.id) === String(editId));
-    if (i >= 0) state.trades[i] = { ...d, id: editId };
-  } else {
-    savedId = newId();
-    state.trades.push({ ...d, id: savedId });
-  }
-  const wasEdit = !!editId;
-  save({ touch: [savedId] }); resetForm(true); renderAll();
-  if (!wasEdit) $(F.entry).focus();
-});
-$("#tradeForm").addEventListener("input", updatePreview);
-$("#fResult").addEventListener("change", () => {
-  const r = $("#fResult").value;
-  if (!$("#fExit").value) {
-    if (r === "TP Hit" && $("#fTp").value) $("#fExit").value = $("#fTp").value;
-    if (r === "SL Hit" && $("#fSl").value) $("#fExit").value = $("#fSl").value;
-  }
-  updatePreview();
-});
-$("#btnCancel").addEventListener("click", () => resetForm(false));
-
-document.addEventListener("click", ev => {
-  const ed = ev.target.closest("[data-edit]"), del = ev.target.closest("[data-del]");
-  if (ed) {
-    const t = state.trades.find(x => String(x.id) === ed.dataset.edit); if (!t) return;
-    Object.entries(F).forEach(([k, s]) => { $(s).value = t[k] ?? ""; });
-    editId = t.id; $("#formTitle").textContent = "Edit trade"; $("#btnSave").textContent = "Update trade"; $("#btnCancel").hidden = false;
-    updatePreview(); $(".log").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-  if (del && confirm("Delete this trade? This cannot be undone.")) {
-    state.trades = state.trades.filter(x => String(x.id) !== del.dataset.del);
-    if (String(editId) === del.dataset.del) resetForm(false);
-    save({ del: [del.dataset.del] }); renderAll();
-  }
-});
-
-/* tabs */
-$$(".tab").forEach(b => b.addEventListener("click", () => {
-  $$(".tab").forEach(x => x.setAttribute("aria-selected", x === b));
-  ["trades", "daily", "monthly"].forEach(k => { $("#panel-" + k).hidden = k !== b.dataset.tab; });
-}));
-
-/* filters + settings */
-["#fltFrom", "#fltTo", "#fltResult"].forEach(s => $(s).addEventListener("input", renderAll));
-$("#fltClear").addEventListener("click", () => { $("#fltFrom").value = ""; $("#fltTo").value = ""; $("#fltResult").value = ""; renderAll(); });
-$("#sPip").value = state.settings.pip; $("#sUsd").value = state.settings.usd;
-const setChanged = () => {
-  const p = num($("#sPip").value), u = num($("#sUsd").value);
-  if (p && p > 0) state.settings.pip = p;
-  if (u !== null && u >= 0) state.settings.usd = u;
-  save({ settings: true }); renderAll(); updatePreview();
-};
-$("#sPip").addEventListener("change", setChanged); $("#sUsd").addEventListener("change", setChanged);
-
-/* ---------- accounts ---------- */
-const cachedAccounts = () => { try { const a = JSON.parse(localStorage.getItem(ACCTS_KEY)); if (Array.isArray(a) && a.length) return a; } catch (e) {} return [{ id: "main", name: "Main account" }]; };
-let accounts = cachedAccounts(), accountsLoaded = false;
-const acctName = () => (accounts.find(a => a.id === ACCOUNT) || { name: ACCOUNT }).name;
-function renderAccounts() {
-  const sel = $("#acctSel");
-  const list = accounts.some(a => a.id === ACCOUNT) ? accounts : [...accounts, { id: ACCOUNT, name: ACCOUNT }];
-  sel.innerHTML = list.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
-  sel.value = ACCOUNT;
-  document.title = acctName() + " - Gold Journal";
-}
-function storeAccounts(list) { accounts = list; try { localStorage.setItem(ACCTS_KEY, JSON.stringify(list)); } catch (e) {} renderAccounts(); }
-async function loadAccounts() {
-  if (accountsLoaded || !getKey()) return;
-  try {
-    const r = await http("/api/accounts", "GET");
-    accountsLoaded = true; storeAccounts(r.accounts);
-    if (!r.accounts.some(a => a.id === ACCOUNT)) switchTo(r.accounts[0].id, true);   // this account was removed elsewhere
-  } catch (e) { if (e.status === 401) showLogin("That password was not accepted."); }
-}
-async function switchTo(id, force) {
-  if (id === ACCOUNT) return;
-  if (!force && meta.dirty) {
-    await push();
-    if (meta.dirty && !confirm("Some changes are not saved to the cloud yet. They stay in this browser and are sent when you open this account again. Switch anyway?")) { $("#acctSel").value = ACCOUNT; return; }
-  }
-  leaving = true;
-  try { localStorage.setItem(ACCT_KEY, id); } catch (e) {}
-  location.reload();
-}
-async function accountCall(method, body, query) {
-  try { return await http("/api/accounts" + (query || ""), method, body); }
-  catch (e) { if (e.status === 401) showLogin("That password was not accepted."); else status(e.message, true); return null; }
-}
-$("#acctSel").addEventListener("change", ev => switchTo(ev.target.value));
-$("#acctNew").addEventListener("click", async () => {
-  const name = (prompt("Name for the new account (for example: Prop firm 50k, Live, Demo):") || "").trim();
-  if (!name) return;
-  const r = await accountCall("POST", { name });
-  if (r) { storeAccounts(r.accounts); switchTo(r.created); }
-});
-$("#acctRename").addEventListener("click", async () => {
-  const name = (prompt("New name for this account:", acctName()) || "").trim();
-  if (!name || name === acctName()) return;
-  const r = await accountCall("PATCH", { id: ACCOUNT, name });
-  if (r) { storeAccounts(r.accounts); status("Account renamed."); }
-});
-$("#acctRemove").addEventListener("click", async () => {
-  if (accounts.length < 2) { status("You need at least one account.", true); return; }
-  if (!confirm(`Remove "${acctName()}" from the list?\n\nYour trades are NOT erased: its CSV file stays in your Vercel Blob storage.`)) return;
-  const r = await accountCall("DELETE", null, "?id=" + encodeURIComponent(ACCOUNT));
-  if (r) { storeAccounts(r.accounts); switchTo(r.accounts[0].id, true); }
-});
-renderAccounts();
-
-/* ---------- export / import ---------- */
-// Column names are identical to the CSV the server writes (lib/journal.js).
-const KEYS = ["date", "time", "symbol", "side", "lot", "entry", "sl", "tp", "reason", "result", "exit", "after", "mistake", "notes"];
-const HEAD = ["Date", "Time", "Symbol", "Buy / Sell", "Lot", "Entry price", "Stop Loss (SL)", "Take Profit (TP) plan", "Trade reason", "Result",
-              "Exit price", "Pips moved after TP", "Mistake / Emotion", "Notes / Lesson",
-              "Pips (auto)", "Profit / Loss $ (auto)", "SL distance pips (auto)", "Planned RR (auto)", "ID (do not edit)"];
-// Header names accepted when importing (this journal's CSV/Excel, and your original Trading_Journal.xlsx).
-const ALIASES = {
-  date: ["date"], time: ["time"], symbol: ["symbol"], side: ["buy / sell", "side", "buy/sell"], lot: ["lot", "lot size"],
-  entry: ["entry price", "entry"], sl: ["stop loss (sl)", "stop loss", "sl"], tp: ["take profit (tp) plan", "take profit", "tp"],
-  reason: ["trade reason", "reason", "trade ka reason (kis base par li)"], result: ["result", "result (kya hua)"], exit: ["exit price", "exit"],
-  after: ["pips moved after tp", "after tp move (pips)", "tp ke baad market kitna aur chali (pips)"],
-  mistake: ["mistake / emotion", "mistake"], notes: ["notes / lesson", "notes"], id: ["id (do not edit)", "id"],
-};
-function allRows() {
-  return state.trades.map(t => ({ ...t, c: calc(t) })).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
-}
-function tableData() {
-  return allRows().map(t => [...KEYS.map(k => t[k] ?? ""), t.c.pips ?? "", t.c.pl ?? "", t.c.slPips ?? "", t.c.rr ?? "", t.id]);
-}
-function download(name, blob) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-const stamp = () => (ACCOUNT === "main" ? "" : ACCOUNT + "-") + todayStr();
-$("#btnJson").addEventListener("click", () => {
-  download(`gold-journal-backup-${stamp()}.json`, new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-  status("Backup downloaded.");
-});
-$("#btnCsv").addEventListener("click", async () => {
-  let text = null;
-  try {                                     // preferred: the exact file stored in the cloud
-    if (meta.dirty) await push();
-    text = await api("GET", null, "format=csv");
-  } catch (e) {}
-  if (text === null) {                      // fallback: build it here (offline or not signed in)
-    const cell = v => { const s = String(v ?? ""); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    text = [HEAD, ...tableData()].map(r => r.map(cell).join(",")).join("\r\n");
-  }
-  download(`gold-journal-${stamp()}.csv`, new Blob([text.startsWith("\ufeff") ? text : "\ufeff" + text], { type: "text/csv" }));
-  status("CSV downloaded.");
-});
-$("#btnXlsx").addEventListener("click", () => {
-  if (!window.XLSX) { alert("The Excel library did not load. Use Export CSV instead, it opens in Excel too."); return; }
-  const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.aoa_to_sheet([HEAD, ...tableData()]);
-  ws["!cols"] = [12, 8, 9, 9, 6, 10, 12, 14, 40, 13, 10, 12, 18, 36, 8, 12, 12, 9, 14].map(wch => ({ wch }));
-  XLSX.utils.book_append_sheet(wb, ws, "Journal");
-  const mk = (keyFn, label) => {
-    const g = groupBy(allRows(), keyFn).reverse().map(([k, l]) => { const s = summarize(l); return [k, s.n, s.wins, s.n ? s.wins / s.n : 0, s.pips, s.pl]; });
-    const sh = XLSX.utils.aoa_to_sheet([[label, "Trades", "Wins", "Win rate", "Pips", "P/L ($)"], ...g]);
-    sh["!cols"] = [12, 8, 8, 10, 10, 12].map(wch => ({ wch })); return sh;
-  };
-  XLSX.utils.book_append_sheet(wb, mk(t => t.date, "Day"), "By day");
-  XLSX.utils.book_append_sheet(wb, mk(t => t.date.slice(0, 7), "Month"), "By month");
-  XLSX.writeFile(wb, `gold-journal-${stamp()}.xlsx`);
-  status("Excel file downloaded (all trades, not only the filtered ones).");
-});
-
-$("#btnImport").addEventListener("click", () => $("#fileImport").click());
-$("#fileImport").addEventListener("change", async ev => {
-  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
-  try {
-    let incoming = [], skipped = 0, importedSettings = false;
-    if (/\.json$/i.test(f.name)) {
-      const j = JSON.parse(await f.text());
-      incoming = Array.isArray(j) ? j : j.trades;
-      if (!Array.isArray(incoming)) throw new Error("not a journal backup");
-      if (j.settings && confirm("Also use the pip and dollar settings from this backup?")) { Object.assign(state.settings, j.settings); importedSettings = true; }
-    } else {
-      if (!window.XLSX) throw new Error("the Excel library did not load");
-      const isCsv = /\.csv$/i.test(f.name);
-      const wb = isCsv ? XLSX.read(await f.text(), { type: "string", raw: true })
-                       : XLSX.read(await f.arrayBuffer(), { type: "array" });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const data = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
-      const norm = v => String(v ?? "").trim().toLowerCase().replace(/\s+/g, " ");
-      const hi = data.findIndex(r => r.some(c => ALIASES.date.includes(norm(c))) && r.some(c => ALIASES.entry.includes(norm(c))));
-      if (hi < 0) throw new Error("could not find the Date and Entry columns");
-      const col = {};
-      data[hi].forEach((h, i) => { for (const k in ALIASES) if (!(k in col) && ALIASES[k].includes(norm(h))) col[k] = i; });
-      const p2 = n => String(n).padStart(2, "0");
-      const toDate = v => {
-        if (v instanceof Date) return `${v.getFullYear()}-${p2(v.getMonth() + 1)}-${p2(v.getDate())}`;
-        if (typeof v === "number") return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
-        return String(v).trim().slice(0, 10);
-      };
-      const toTime = v => {
-        if (v instanceof Date) return `${p2(v.getHours())}:${p2(v.getMinutes())}`;
-        if (typeof v === "number") { const m = Math.round((v % 1) * 1440); return `${p2(Math.floor(m / 60) % 24)}:${p2(m % 60)}`; }
-        return String(v ?? "").trim().slice(0, 5);
-      };
-      data.slice(hi + 1).forEach(r => {
-        if (norm(r[0]) === "ex.") return;                       // the example row in your original Excel file
-        if (r[col.date] === "" || r[col.entry] === "") return;  // empty rows
-        const t = {};
-        KEYS.forEach(k => { t[k] = k in col ? r[col[k]] ?? "" : ""; });
-        if ("id" in col && r[col.id] !== "") t.id = String(r[col.id]);
-        t.date = toDate(t.date); t.time = toTime(t.time);
-        KEYS.forEach(k => { if (k !== "date" && k !== "time" && typeof t[k] !== "string") t[k] = String(t[k]); });
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date)) { skipped++; return; }
-        incoming.push(t);
-      });
-    }
-    const keyOf = t => `${t.date}|${t.time}|${t.side}|${t.entry}|${t.exit}`;
-    const have = new Set(state.trades.map(t => String(t.id))), haveK = new Set(state.trades.map(keyOf));
-    const fresh = incoming.filter(t => t && t.date && !have.has(String(t.id)) && !haveK.has(keyOf(t)));
-    const note = skipped ? ` (${plural(skipped, "row")} skipped: date not readable)` : "";
-    if (!fresh.length) { status("Nothing new to import. Those trades are already here." + note); if (importedSettings) save({ settings: true }); return; }
-    if (!confirm(`Add ${plural(fresh.length, "trade")} to your journal?`)) return;
-    const ids = [];
-    fresh.forEach(t => { const id = t.id || newId(); ids.push(id); state.trades.push({ ...t, id }); });
-    save({ touch: ids, settings: importedSettings }); renderAll();
-    status(`Imported ${plural(fresh.length, "trade")}${note}. Saving to your CSV...`);
-  } catch (e) {
-    status("Import failed: " + e.message + ". Use a backup (.json) or an Excel/CSV file exported from this journal.", true);
-  }
-});
-
-/* ---------- start ---------- */
-let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => renderChart(rows()), 150); });
-resetForm(false); renderAll();
-pull();   // load the saved CSV from the cloud (asks for the password the first time)
-</script>
+<script src="/assets/charts.js"></script>
+<script src="/assets/app.js"></script>
 </body>
 </html>

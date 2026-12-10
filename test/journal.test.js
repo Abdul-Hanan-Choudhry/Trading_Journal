@@ -32,7 +32,7 @@ test("formula-looking text is neutralised in the file but restored when read bac
 });
 test("auto columns are written to the CSV", () => {
   const row = toCsv([example], DEFAULTS).split("\r\n")[1].split(",");
-  assert.deepEqual(row.slice(-5), ["80", "8", "63.8", "1.25", "ex1"]);
+  assert.deepEqual(row.slice(-6), ["", "80", "8", "63.8", "1.25", "ex1"]);
 });
 test("trades are sorted by date and time in the file", () => {
   const a = { ...example, id: "a", date: "2026-12-10" }, b = { ...example, id: "b", date: "2026-12-01" };
@@ -47,7 +47,7 @@ test("empty journal gives a header-only CSV that reads back empty", () => {
   assert.deepEqual(fromCsv(toCsv([], DEFAULTS)), []);
 });
 test("browser column names are identical to the server's", () => {
-  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
   const m = html.match(/const HEAD = (\[[\s\S]*?\]);/);
   assert.deepEqual(JSON.parse(m[1]), HEADER);
 });

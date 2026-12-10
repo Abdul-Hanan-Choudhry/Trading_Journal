@@ -1,22 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { setupEnv, signup, caller } from "./helpers.js";
 
-const dir = mkdtempSync(join(tmpdir(), "journal-acc-"));
-process.env.JOURNAL_LOCAL_DIR = dir;
-process.env.JOURNAL_PASSWORD = "pw";
+const dir = setupEnv("journal-acc-");
+const { default: auth } = await import("../api/auth.js");
 const { default: journal } = await import("../api/journal.js");
 const { default: accounts } = await import("../api/accounts.js");
+const { cookie } = await signup(auth, { email: "me@example.com" });
 
-const req = (handler, method, { path = "", body, key = "pw" } = {}) =>
-  handler.fetch(new Request("http://x/api/" + path, { method, headers: { "x-journal-key": key, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }));
+const req = (handler, method, { path = "", body, ck = cookie } = {}) => caller(handler, "")(method, { path, body, cookie: ck });
 const trade = (id, extra = {}) => ({ id, date: "2026-12-09", side: "Buy", lot: "0.01", entry: "3600", exit: "3610", result: "TP Hit", ...extra });
 const settings = { pip: 0.1, usd: 10 };
 
-test("accounts need the password", async () => {
-  assert.equal((await req(accounts, "GET", { path: "accounts", key: "bad" })).status, 401);
+test("accounts need a session", async () => {
+  assert.equal((await req(accounts, "GET", { path: "accounts", ck: "" })).status, 401);
 });
 test("a fresh install has one account called Main account", async () => {
   const r = await (await req(accounts, "GET", { path: "accounts" })).json();
